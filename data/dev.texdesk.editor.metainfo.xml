@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>dev.texdesk.editor</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+
+  <name>TexDesk</name>
+  <summary>Write LaTeX offline, with the PDF next to it</summary>
+  <developer id="io.github.dossmedaziz">
+    <name>dosss</name>
+  </developer>
+
+  <description>
+    <p>
+      TexDesk is a LaTeX editor that works on ordinary folders on your computer: the files on the
+      left, the source in the middle, the PDF on the right. It works offline. There is no account,
+      and nothing is uploaded.
+    </p>
+    <ul>
+      <li>Compile the open document with one click, using pdfLaTeX, XeLaTeX or LuaLaTeX</li>
+      <li>Click an error or a warning to go to its line</li>
+      <li>Jump from a line to its place in the PDF, and back</li>
+      <li>Suggestions for commands, environments, labels and citations</li>
+      <li>Bibliographies with BibTeX and Biber</li>
+      <li>Templates for articles, reports and presentations</li>
+      <li>Light and dark themes that follow your system</li>
+    </ul>
+  </description>
+
+  <launchable type="desktop-id">dev.texdesk.editor.desktop</launchable>
+
+  <screenshots>
+    <screenshot type="default" environment="gnome:dark">
+      <caption>The files, the source and the PDF side by side</caption>
+      <image type="source" width="2560" height="1600">https://raw.githubusercontent.com/dossmedaziz/ferrotex/main/docs/screenshots/editor-dark.png</image>
+    </screenshot>
+    <screenshot environment="gnome:dark">
+      <caption>Errors and warnings, with a click to their line</caption>
+      <image type="source" width="2560" height="1600">https://raw.githubusercontent.com/dossmedaziz/ferrotex/main/docs/screenshots/errors.png</image>
+    </screenshot>
+    <screenshot environment="gnome:dark">
+      <caption>Suggestions while you type</caption>
+      <image type="source" width="2560" height="1600">https://raw.githubusercontent.com/dossmedaziz/ferrotex/main/docs/screenshots/suggestions.png</image>
+    </screenshot>
+    <screenshot environment="gnome">
+      <caption>The light theme</caption>
+      <image type="source" width="2560" height="1600">https://raw.githubusercontent.com/dossmedaziz/ferrotex/main/docs/screenshots/editor-light.png</image>
+    </screenshot>
+    <screenshot environment="gnome:dark">
+      <caption>New, existing and recent projects</caption>
+      <image type="source" width="2560" height="1600">https://raw.githubusercontent.com/dossmedaziz/ferrotex/main/docs/screenshots/welcome.png</image>
+    </screenshot>
+  </screenshots>
+
+  <url type="homepage">https://github.com/dossmedaziz/ferrotex</url>
+  <url type="bugtracker">https://github.com/dossmedaziz/ferrotex/issues</url>
+  <url type="vcs-browser">https://github.com/dossmedaziz/ferrotex</url>
+
+  <categories>
+    <category>Office</category>
+    <category>Publishing</category>
+  </categories>
+  <keywords>
+    <keyword>latex</keyword>
+    <keyword>tex</keyword>
+    <keyword>pdf</keyword>
+    <keyword>editor</keyword>
+    <keyword>document</keyword>
+  </keywords>
+
+  <content_rating type="oars-1.1"/>
+
+  <releases>
+    <release version="0.4.0" date="2027-01-01"/>
+  </releases>
+</component>

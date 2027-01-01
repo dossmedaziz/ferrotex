@@ -132,7 +132,29 @@ This needs Docker. A program only runs on systems at least as new as the one it 
 script builds in an Ubuntu 22.04 container. The first time takes a while and downloads about a
 gigabyte. The results are in `target/packages/`.
 
-The version number is in `Cargo.toml`.
+The version number is in `Cargo.toml`. Add each release to `data/dev.texdesk.editor.metainfo.xml` too,
+which is what app stores show.
+
+### Snap
+
+```bash
+packaging/build-snap.sh
+```
+
+This needs snapcraft and LXD, and downloads about two gigabytes the first time. The snap is strictly
+confined, so it can't use the LaTeX system of the computer and brings its own. `snap/snapcraft.yaml`
+lists the TeX Live packages in it, and `snap/local/font-families.txt` the extra fonts.
+`src/snap.rs` has what the app does differently there.
+
+If the build stops at "Waiting for networking" while Docker is installed: Docker blocks the network
+of LXD containers. The [LXD documentation](https://documentation.ubuntu.com/lxd/latest/howto/network_bridge_firewalld/)
+explains how to allow it.
+
+To try the result on this computer, without a store:
+
+```bash
+sudo snap install --dangerous ./target/packages/texdesk_0.4.0_amd64.snap
+```
 
 ### How it is put together
 
@@ -148,8 +170,21 @@ The version number is in `Cargo.toml`.
 
 ### Changing the name
 
+- `snap/snapcraft.yaml` and the files in `snap/gui` have the name of the snap.
 - `APP_NAME` in `src/main.rs` is the name people see. `APP_ID` below it should change along with it,
   and so should the path in `data/resources/texdesk.gresource.xml`, which is the same with slashes.
 - `name` in `Cargo.toml` is the name of the program and of its folder in `~/.config`.
-- The desktop file and the icons in `data` are named after `APP_ID`. `packaging/pack.sh` and
-  `packaging/AppRun` have the names too.
+- The desktop file and the icons in `data` are named after `APP_ID`. The files for app
+  stores, `packaging/pack.sh` and `packaging/AppRun` have the names too.
+
+## Licence
+
+TexDesk is free software: you can redistribute it and change it under the terms of the GNU General
+Public License, version 3 or (at your option) any later version. The full text is in
+[LICENSE](LICENSE). It comes without any warranty.
+
+Documents that you write with TexDesk are yours. That includes those that start from one of the
+templates, which you may use without any conditions.
+
+The packages also contain the work of others, under their own licences: the AppImage has libraries
+such as Poppler (GPL 2 or 3), and the snap has TeX Live and the programs it needs.

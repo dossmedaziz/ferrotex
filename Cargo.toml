@@ -2,6 +2,8 @@
 name = "texdesk"
 version = "0.4.0"
 description = "Offline desktop LaTeX editor"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/dossmedaziz/ferrotex"
 edition = "2024"
 rust-version = "1.94"
 

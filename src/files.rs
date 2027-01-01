@@ -5,8 +5,12 @@ use std::io::{ErrorKind, Read, Write};
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 
+use gtk::gio;
+use gtk::gio::prelude::FileExt;
+
 use crate::error::{AppError, Result};
 use crate::paths::{ProjectRoot, not_found_or_io, validate_name};
+use crate::snap;
 
 const MAX_TEXT_MB: u64 = 20;
 const MAX_IMAGE_MB: u64 = 50;
@@ -383,12 +387,20 @@ fn rename_no_replace(source: &Path, target: &Path) -> std::io::Result<()> {
 pub fn trash_entry(root: &ProjectRoot, relative: &str) -> Result<()> {
     let target = root.resolve_entry(relative)?;
     fs::symlink_metadata(&target).map_err(|e| not_found_or_io(relative, e))?;
-    trash::delete(&target).map_err(|e| AppError::Trash {
-        name: relative.to_owned(),
-        reason: match e {
+    let moved = if snap::inside() {
+        // Only the system can reach the user's trash from there, and GIO knows how to ask it.
+        gio::File::for_path(&target)
+            .trash(gio::Cancellable::NONE)
+            .map_err(|e| e.to_string())
+    } else {
+        trash::delete(&target).map_err(|e| match e {
             trash::Error::FileSystem { source, .. } => source.to_string(),
             other => other.to_string(),
-        },
+        })
+    };
+    moved.map_err(|reason| AppError::Trash {
+        name: relative.to_owned(),
+        reason,
     })
 }
 

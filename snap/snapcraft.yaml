@@ -1,0 +1,136 @@
+# Build it with packaging/build-snap.sh, which hands over only the source and not the 4 GB that
+# compiling leaves in target.
+name: texdesk
+title: TexDesk
+base: core26
+adopt-info: texdesk # The version comes from Cargo.toml.
+summary: Write LaTeX offline, with the PDF next to it
+description: |
+  TexDesk is a LaTeX editor that works on ordinary folders on your computer:
+  the files on the left, the source in the middle, the PDF on the right. It
+  works offline. There is no account, and nothing is uploaded.
+
+  - Compile the open document with one click: pdfLaTeX, XeLaTeX or LuaLaTeX
+  - Click an error or a warning to go to its line
+  - Jump from a line to its place in the PDF, and back
+  - Suggestions for commands, environments, labels and citations
+  - Bibliographies with BibTeX and Biber
+  - Templates for articles, reports and presentations
+  - Light and dark themes that follow your system
+
+  **LaTeX is included.** This snap brings its own TeX Live with the packages
+  that most documents need, so there is nothing else to install. It can't use
+  a TeX system that is already on the computer. Packages that it lacks can go
+  into the project folder, or into texmf/tex/latex in your home folder.
+
+  **Your files.** TexDesk can open folders in your home folder, except hidden
+  ones. For projects on a USB stick or another disk, run:
+  `sudo snap connect texdesk:removable-media`
+
+  TexDesk is free and open source software under the GNU General Public
+  License, version 3 or later. TeX Live and the other programs in this snap
+  have their own free licences.
+license: GPL-3.0-or-later
+icon: snap/gui/texdesk.png
+website: https://github.com/dossmedaziz/ferrotex
+source-code: https://github.com/dossmedaziz/ferrotex
+issues: https://github.com/dossmedaziz/ferrotex/issues
+contact: https://github.com/dossmedaziz/ferrotex/issues
+
+grade: stable
+confinement: strict
+compression: xz
+
+platforms:
+  amd64:
+
+apps:
+  texdesk:
+    command: bin/texdesk
+    common-id: dev.texdesk.editor
+    extensions: [gnome]
+    # There is no network here on purpose: neither the app nor a document needs it.
+    plugs:
+      - home
+      - removable-media # Has to be connected by the user.
+    environment:
+      # The programs of TeX are Perl and Python scripts for a good part.
+      PERL5LIB: $SNAP/etc/perl:$SNAP/usr/lib/x86_64-linux-gnu/perl5/5.40:$SNAP/usr/share/perl5:$SNAP/usr/lib/x86_64-linux-gnu/perl/5.40:$SNAP/usr/share/perl/5.40:$SNAP/usr/lib/x86_64-linux-gnu/perl-base
+      GS_LIB: $SNAP/usr/share/ghostscript/Resource/Init:$SNAP/usr/share/ghostscript/lib:$SNAP/usr/share/ghostscript/Resource/Font:$SNAP/usr/share/fonts/type1/urw-base35
+      # Packages that the user adds, and what TeX keeps for the next time.
+      TEXMFHOME: $SNAP_REAL_HOME/texmf
+      TEXMFVAR: $SNAP_USER_COMMON/texmf-var
+      TEXMFCONFIG: $SNAP_USER_COMMON/texmf-config
+
+# TeX Live has these places built in, in its programs as well as in its settings.
+layout:
+  /usr/share/texlive:
+    bind: $SNAP/usr/share/texlive
+  /usr/share/texmf:
+    bind: $SNAP/usr/share/texmf
+  /var/lib/texmf:
+    bind: $SNAP/var/lib/texmf
+  /etc/texmf:
+    bind: $SNAP/etc/texmf
+
+parts:
+  texdesk:
+    plugin: rust
+    source: .
+    rust-channel: "1.100"
+    build-packages:
+      - libglib2.0-dev-bin
+    override-pull: |
+      craftctl default
+      craftctl set version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)"
+    override-build: |
+      craftctl default
+      install -Dm644 -t "$CRAFT_PART_INSTALL/usr/share/metainfo" data/dev.texdesk.editor.metainfo.xml
+      install -Dm644 -t "$CRAFT_PART_INSTALL/usr/share/doc/texdesk" LICENSE
+
+  latex:
+    plugin: nil
+    source: snap/local
+    # Installed while building, so that their own scripts can make the formats, the lists of fonts
+    # and the settings. collect-latex.sh takes over the result.
+    build-packages:
+      - biber
+      - cm-super
+      - ghostscript
+      - latexmk
+      - lmodern
+      - python3-pygments
+      - tex-gyre
+      - texlive-bibtex-extra
+      - texlive-extra-utils
+      - texlive-font-utils
+      - texlive-fonts-extra
+      - texlive-fonts-recommended
+      - texlive-humanities
+      - texlive-lang-arabic
+      - texlive-lang-cyrillic
+      - texlive-lang-english
+      - texlive-lang-european
+      - texlive-lang-french
+      - texlive-lang-german
+      - texlive-lang-greek
+      - texlive-lang-italian
+      - texlive-lang-portuguese
+      - texlive-lang-spanish
+      - texlive-latex-extra
+      - texlive-luatex
+      - texlive-pictures
+      - texlive-plain-generic
+      - texlive-publishers
+      - texlive-science
+      - texlive-xetex
+    # Only for the programs and the libraries they need.
+    stage-packages:
+      - biber
+      - ghostscript
+      - perl
+      - python3-pygments
+      - texlive-binaries
+    override-build: |
+      craftctl default
+      ./collect-latex.sh "$CRAFT_PART_INSTALL"

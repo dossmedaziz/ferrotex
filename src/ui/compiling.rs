@@ -14,6 +14,7 @@ use crate::error::Result;
 use crate::paths::{is_within, moved};
 use crate::problems::Problem;
 use crate::project::ProjectConfig;
+use crate::snap;
 use crate::state::{self, ProjectSetup};
 
 impl App {
@@ -282,7 +283,14 @@ impl App {
              terminal, then compile again.",
         )
         .answer((), "Close", Look::Suggested);
-        question.commands = install.to_vec();
+        if snap::inside() {
+            // It brings its own, which the commands wouldn't put back.
+            question.body = "A part of this app is missing. Install it again from the app \
+                             store, then compile again."
+                .to_owned();
+        } else {
+            question.commands = install.to_vec();
+        }
         self.spawn(async move |app| {
             app.ask(question).await;
         });

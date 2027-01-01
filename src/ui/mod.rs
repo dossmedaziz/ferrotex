@@ -116,7 +116,9 @@ pub fn run() -> glib::ExitCode {
 impl App {
     fn start(application: &adw::Application) {
         gtk::Window::set_default_icon_name(APP_ID);
-        let home = Some(glib::home_dir()).filter(|home| home.is_absolute());
+        let home = crate::snap::real_home()
+            .or_else(|| Some(glib::home_dir()))
+            .filter(|home| home.is_absolute());
         let documents = glib::user_special_dir(glib::UserDirectory::Documents);
         let usual = documents.filter(|dir| dir.is_dir()).or(home.clone());
         let core = Arc::new(AppState::new(&glib::user_config_dir(), home, usual));

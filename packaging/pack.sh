@@ -19,6 +19,7 @@ trap 'rm -rf "$work"' EXIT
 install_program() {
     install -D -m 755 "$binary" "$1/usr/bin/$program"
     install -D -m 644 "data/$id.desktop" "$1/usr/share/applications/$id.desktop"
+    install -D -m 644 "data/$id.metainfo.xml" "$1/usr/share/metainfo/$id.metainfo.xml"
     for size in 32 128 256 512; do
         install -D -m 644 "data/icons/$size/$id.png" \
             "$1/usr/share/icons/hicolor/${size}x$size/apps/$id.png"
@@ -36,6 +37,20 @@ make_deb() {
     local libraries
     libraries=$(cd "$work/shlibs" && dpkg-shlibdeps -O "$root/usr/bin/$program" \
         | sed -n 's/^shlibs:Depends=//p')
+
+    # How Debian packages state their licence. The full text is part of every Debian system.
+    install -d "$root/usr/share/doc/$package"
+    cat >"$root/usr/share/doc/$package/copyright" <<EOF
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: $name
+Source: https://github.com/dossmedaziz/ferrotex
+
+Files: *
+Copyright: The $name developers
+License: GPL-3.0-or-later
+ The full text of the GNU General Public License, version 3, is in
+ /usr/share/common-licenses/GPL-3.
+EOF
 
     mkdir -p "$root/DEBIAN"
     cat >"$root/DEBIAN/control" <<EOF
@@ -85,6 +100,7 @@ make_appimage() {
     cp "data/$id.desktop" "$root/"
     cp "data/icons/256/$id.png" "$root/"
     ln -s "$id.png" "$root/.DirIcon"
+    install -D -m 644 LICENSE "$share/doc/$program/LICENSE"
 
     # Reads SVG files, such as the icons.
     local loader=libpixbufloader-svg.so

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=TexDesk
+GenericName=LaTeX Editor
+Comment=Write LaTeX in ordinary folders, offline
+Exec=texdesk
+Icon=${SNAP}/meta/gui/texdesk.png
+Terminal=false
+Categories=Office;Publishing;GTK;
+Keywords=latex;tex;pdf;document;editor;
+StartupNotify=true
+StartupWMClass=dev.texdesk.editor

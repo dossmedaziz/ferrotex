@@ -21,6 +21,7 @@ use crate::paths::ProjectRoot;
 use crate::problems::{Problem, Severity, find_problems};
 use crate::program;
 use crate::project::{Engine, is_tex};
+use crate::snap;
 use crate::state::lock;
 
 /// Folder inside `build/` that keeps the results of the last compile without errors.
@@ -476,7 +477,15 @@ impl Paths {
         // The bibliography's log stays behind after a document stops having one.
         let has_bibliography = log.contains(&format!("{}.bbl", self.stem()));
         let bibliography = has_bibliography.then(|| read("blg")).flatten();
-        find_problems(root, main_file, &log, bibliography.as_deref())
+        let mut problems = find_problems(root, main_file, &log, bibliography.as_deref());
+        if snap::inside() {
+            for problem in &mut problems {
+                if let Some(message) = snap::explain_missing_package(&problem.message) {
+                    problem.message = message;
+                }
+            }
+        }
+        problems
     }
 
     fn keep_results(&self) -> Result<()> {

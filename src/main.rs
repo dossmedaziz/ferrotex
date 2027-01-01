@@ -15,6 +15,7 @@ mod program;
 mod project;
 mod recent;
 mod settings;
+mod snap;
 mod state;
 mod sync;
 mod templates;

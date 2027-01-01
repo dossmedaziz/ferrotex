@@ -7,6 +7,8 @@ use std::{
     process::Command,
 };
 
+use crate::snap;
+
 /// A command for an installed program, with the arguments still to be added.
 ///
 /// An AppImage points variables such as `LD_LIBRARY_PATH` and `PYTHONHOME` at the libraries it
@@ -26,6 +28,9 @@ pub fn installed(name: &str) -> Command {
                 }
             }
         }
+    }
+    if let Some(fonts) = snap::latex_fonts() {
+        command.env("FONTCONFIG_FILE", fonts);
     }
     command
 }

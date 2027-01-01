@@ -10,7 +10,8 @@ root=$1
 families=$(dirname "$(readlink -f "$0")")/font-families.txt
 trees=(/usr/share/texlive /usr/share/texmf /var/lib/texmf /etc/texmf)
 mapfile -t packages < <(dpkg-query --show --showformat='${db:Status-Status} ${Package}\n' \
-    'texlive*' biber cm-super latexmk lmodern preview-latex-style tex-common tex-gyre tipa \
+    'texlive*' 'fonts-texgyre*' biber cm-super latexmk lmodern preview-latex-style tex-common \
+    tex-gyre tipa \
     2>/dev/null | sed -n 's/^installed //p')
 
 echo "Copying TeX Live"
@@ -20,6 +21,9 @@ for tree in "${trees[@]}"; do
     cp -a "$tree" "$root$tree"
 done
 rm -rf "$root"/usr/share/texlive/texmf-dist/{doc,source} "$root"/usr/share/texmf/{doc,source}
+# Programs in Java, measurements that only other programs read, and the converter to web pages.
+find "$root/usr/share/texlive/texmf-dist" -name '*.jar' -delete
+rm -rf "$root"/usr/share/texlive/texmf-dist/{fonts/afm,tex4ht} "$root/usr/share/texmf/fonts/afm"
 
 echo "Leaving out most of the extra fonts"
 # They are larger than everything else together. A file stays if one of its folders is in the list.
@@ -79,5 +83,13 @@ for package in "${packages[@]}"; do
         install -D -m 644 "$copyright" "$root/usr/share/doc/$package/copyright"
     fi
 done
+mkdir -p "$root/usr/share/doc"
 find "$root/usr/share/doc" -type f ! -name copyright -delete
 rm -rf "$root"/usr/share/{info,java,lintian,man,locale}
+
+# Its folder has the version number in its name, which the settings of the snap can't know.
+for folder in "$root"/usr/share/ghostscript/[0-9]*; do
+    if [[ -d $folder ]]; then
+        ln -sfn "$(basename "$folder")" "$root/usr/share/ghostscript/current"
+    fi
+done

@@ -56,7 +56,7 @@ apps:
     environment:
       # The programs of TeX are Perl and Python scripts for a good part.
       PERL5LIB: $SNAP/etc/perl:$SNAP/usr/lib/x86_64-linux-gnu/perl5/5.40:$SNAP/usr/share/perl5:$SNAP/usr/lib/x86_64-linux-gnu/perl/5.40:$SNAP/usr/share/perl/5.40:$SNAP/usr/lib/x86_64-linux-gnu/perl-base
-      GS_LIB: $SNAP/usr/share/ghostscript/Resource/Init:$SNAP/usr/share/ghostscript/lib:$SNAP/usr/share/ghostscript/Resource/Font:$SNAP/usr/share/fonts/type1/urw-base35
+      GS_LIB: $SNAP/usr/share/ghostscript/current/Resource/Init:$SNAP/usr/share/ghostscript/current/lib:$SNAP/usr/share/ghostscript/current/Resource/Font:$SNAP/usr/share/ghostscript/fonts:$SNAP/usr/share/fonts
       # Packages that the user adds, and what TeX keeps for the next time.
       TEXMFHOME: $SNAP_REAL_HOME/texmf
       TEXMFVAR: $SNAP_USER_COMMON/texmf-var
@@ -96,6 +96,8 @@ parts:
     build-packages:
       - biber
       - cm-super
+      - fonts-texgyre
+      - fonts-texgyre-math
       - ghostscript
       - latexmk
       - lmodern
@@ -124,9 +126,14 @@ parts:
       - texlive-publishers
       - texlive-science
       - texlive-xetex
-    # Only for the programs and the libraries they need.
+    # The programs with the libraries they need, and fonts that Ubuntu has outside TeX Live.
     stage-packages:
       - biber
+      - fonts-dejavu-core
+      - fonts-lato
+      - fonts-liberation
+      - fonts-linuxlibertine
+      - fonts-open-sans
       - ghostscript
       - perl
       - python3-pygments
@@ -134,3 +141,4 @@ parts:
     override-build: |
       craftctl default
       ./collect-latex.sh "$CRAFT_PART_INSTALL"
+      install -Dm644 -t "$CRAFT_PART_INSTALL/etc" latex-fonts.conf

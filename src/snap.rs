@@ -24,6 +24,13 @@ pub fn real_home() -> Option<PathBuf> {
         .filter(|home| inside() && home.is_absolute())
 }
 
+/// Where the fonts are that come with LaTeX, in the form that XeLaTeX needs to find them by name.
+/// Only for LaTeX, because this app would otherwise go through all of them when it starts.
+pub fn latex_fonts() -> Option<PathBuf> {
+    let file = Path::new(&env::var_os("SNAP")?).join("etc/latex-fonts.conf");
+    (inside() && file.is_file()).then_some(file)
+}
+
 /// Explains what to do about a package that doesn't come with the snap. Nobody can add to it.
 pub fn explain_missing_package(message: &str) -> Option<String> {
     let (name, _) = message.strip_prefix("File `")?.split_once("' not found")?;

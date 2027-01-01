@@ -1,0 +1,137 @@
+/* The colours are in dark.css and light.css. */
+.code { line-height: 1.4; }
+.numeric { font-feature-settings: "tnum"; }
+
+/* Controls */
+button, entry, dropdown > button, popover > contents, .command { border-radius: 4px; }
+button { font-weight: normal; }
+entry { min-height: 28px; background: @input_bg; box-shadow: inset 0 0 0 1px @strong_line; }
+entry:focus-within { outline: 1px solid @accent_bg_color; outline-offset: -1px; }
+popover > contents { box-shadow: 0 4px 16px alpha(black, 0.36); border: 1px solid @strong_line; }
+popover > arrow { border: 1px solid @strong_line; }
+paned > separator { background: @line; }
+tooltip { border-radius: 4px; }
+
+/* The bar at the top */
+headerbar { min-height: 38px; background: @side_bg; box-shadow: none; border-bottom: 1px solid @line; }
+headerbar > windowhandle > box { padding: 0 6px; }
+headerbar button { min-height: 26px; padding-top: 0; padding-bottom: 0; }
+headerbar .project-button, headerbar dropdown, headerbar menubutton, .compile-button { margin-top: 6px; margin-bottom: 6px; }
+headerbar dropdown > button { background: none; box-shadow: none; }
+headerbar dropdown > button:hover { background: alpha(@bright, 0.1); }
+.project-button > button {
+  min-width: 200px; min-height: 24px; padding: 0 12px;
+  background: alpha(@bright, 0.05); box-shadow: inset 0 0 0 1px @strong_line; color: @headerbar_fg_color;
+}
+.project-button > button:hover { background: alpha(@bright, 0.1); }
+.status { margin-right: 6px; }
+
+/* The bar on the left */
+.activity-bar { background: @side_bg; border-right: 1px solid @line; }
+.activity-bar button {
+  min-width: 46px; min-height: 46px; padding: 0; border-radius: 0;
+  background: none; box-shadow: none; color: @muted;
+  border-left: 2px solid transparent; border-right: 2px solid transparent;
+}
+.activity-bar button:hover, .activity-bar button:checked { color: @bright; }
+.activity-bar button:checked { border-left-color: @accent_bg_color; }
+
+/* Bars of panels. Those with tabs are all equally high, and so are the ones below them. */
+.panel-bar { padding: 0 6px 0 12px; min-height: 35px; }
+.panel-bar button { min-height: 24px; min-width: 24px; padding: 0 5px; }
+.panel-title { font-size: 0.82em; text-transform: uppercase; color: @muted; }
+.panel-note { padding: 10px 12px; }
+.panel-bar button.panel-tab {
+  min-height: 35px; padding: 0 4px; margin-right: 12px; border-radius: 0; background: none;
+  font-size: 0.82em; text-transform: uppercase; color: @muted;
+}
+.panel-bar button.panel-tab:hover { color: @bright; }
+.panel-bar button.panel-tab:checked { color: @bright; box-shadow: inset 0 -2px @accent_bg_color; }
+
+/* Tabs */
+.tab-row { background: @side_bg; min-height: 35px; box-shadow: inset 0 -1px @line; }
+.tab-action, .tab-actions button { min-height: 24px; min-width: 24px; padding: 0 4px; margin: 0 2px; }
+.tab-action, .tab-actions { margin-right: 6px; }
+tabbar .box, tabbar:backdrop .box { min-height: 35px; background: none; box-shadow: none; border: none; padding: 0; }
+tabbar tabbox { padding: 0; margin: 0; min-height: 35px; }
+tabbar tabbox > background { background: none; }
+tabbar tabbox > separator { background: none; }
+tabbar tabboxchild { border-radius: 0; }
+tabbar tab, .single-tab { min-height: 35px; padding: 0 8px; border-radius: 0; font-weight: normal; }
+tabbar tab, tabbar:backdrop tab {
+  background: none; color: @muted; margin: 0;
+  border: none; box-shadow: inset -1px 0 @line, inset 0 -1px @line;
+}
+tabbar tab:hover { background: @hover_bg; }
+tabbar tab:selected, tabbar tab:checked, .single-tab {
+  background: @view_bg_color; color: @bright;
+  box-shadow: inset 0 2px @accent_bg_color, inset -1px 0 @line;
+}
+tabbar tab button.image-button { min-width: 20px; min-height: 20px; border-radius: 4px; }
+.tool-bar { min-height: 26px; padding: 2px 10px; color: @muted; font-size: 0.9em; }
+.tool-bar button { min-height: 24px; min-width: 24px; padding: 0 4px; }
+.tool-bar entry { min-height: 22px; }
+
+/* Files */
+.file-tree { background: @side_bg; }
+.file-tree listview { background: transparent; padding: 0; }
+.file-tree listview > row { padding: 0 10px; min-height: 24px; margin: 0; border-radius: 0; }
+.file-tree listview > row:hover { background: @hover_bg; }
+.file-tree listview > row:selected { background: @selected_bg; color: @bright; }
+.file-tree listview:focus-within > row:selected { background: @active_bg; }
+.file-tree .guide { box-shadow: inset 1px 0 @strong_line; margin-left: 7px; margin-right: -3px; }
+
+/* The bar at the bottom */
+.status-bar { background: @accent_bg_color; color: @accent_fg_color; font-size: 0.86em; min-height: 24px; padding: 0 6px; }
+.status-bar button, .status-bar > label {
+  min-height: 24px; padding: 0 8px; border-radius: 0;
+  background: none; box-shadow: none; color: inherit;
+}
+.status-bar button:hover { background: alpha(white, 0.16); }
+
+.find-bar { padding: 5px 8px; background: @side_bg; border-bottom: 1px solid @line; }
+.find-bar button { min-height: 26px; min-width: 24px; padding: 0 6px; }
+.find-bar entry { min-height: 26px; }
+.banner { padding: 6px 10px; background: alpha(@warning_color, 0.16); }
+
+/* Problems */
+listview.problems { background: transparent; }
+listview.problems > row { padding: 3px 12px; border-radius: 0; }
+listview.problems > row:hover { background: @hover_bg; }
+
+.picture { padding: 24px; }
+pdfview { background: @pdf_bg; }
+
+/* Menus */
+popover.menu > contents { padding: 4px; }
+popover.menu button { font-weight: normal; padding: 2px 10px; min-height: 24px; }
+popover.menu button:hover, popover.menu button:focus { background: @accent_bg_color; color: @accent_fg_color; }
+popover.menu .menu-note { padding: 6px 10px 4px; font-size: 0.85em; color: @muted; }
+.options { padding: 6px; }
+
+popover.suggestions > contents { padding: 0; }
+popover.suggestions list { background: transparent; }
+popover.suggestions row { padding: 2px 10px; min-height: 0; }
+popover.suggestions row:selected { background: @active_bg; color: @bright; }
+popover.suggestions scrollbar slider { min-height: 12px; }
+.suggestion-info { padding: 6px 10px; border-top: 1px solid @line; font-size: 0.9em; }
+
+/* Other windows and messages */
+.dialog-content { padding: 22px; }
+.command { font-family: monospace; padding: 8px 10px; background: alpha(currentColor, 0.08); }
+.notice {
+  padding: 10px 8px 10px 14px; border-radius: 4px; border: 1px solid @strong_line;
+  background: @popover_bg_color; color: @popover_fg_color; box-shadow: 0 2px 8px alpha(black, 0.36);
+}
+.error-notice { border-left: 4px solid @error_color; }
+
+/* The screen without a project */
+.welcome { padding: 56px 32px; }
+.welcome-title { font-size: 2.6em; font-weight: 300; }
+.welcome-subtitle { font-size: 1.25em; color: @muted; }
+.welcome-section { font-size: 1.35em; margin-top: 32px; margin-bottom: 6px; }
+.recent { background: none; }
+.recent > row { padding: 0; background: none; }
+button.link-button { background: none; box-shadow: none; padding: 3px 6px; margin-left: -6px; min-height: 22px; color: @accent_color; }
+button.link-button:hover { background: @hover_bg; }
+.project-path { color: @muted; }

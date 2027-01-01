@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The colours follow those of Visual Studio Code's own light theme. -->
+<style-scheme id="texdesk-light" name="TexDesk light" version="1.0">
+  <metadata>
+    <property name="variant">light</property>
+    <property name="dark-variant">texdesk-dark</property>
+  </metadata>
+  <style name="text" foreground="#3B3B3B" background="#FFFFFF"/>
+  <style name="cursor" foreground="#000000"/>
+  <style name="selection" background="#ADD6FF"/>
+  <style name="current-line" background="#F5F5F5"/>
+  <style name="line-numbers" foreground="#6E7681" background="#FFFFFF"/>
+  <style name="current-line-number" foreground="#171184" background="#FFFFFF"/>
+  <style name="bracket-match" foreground="#3B3B3B" background="#D5DCE4"/>
+  <style name="search-match" background="#F8C9AB"/>
+  <style name="background-pattern" background="#F5F5F5"/>
+  <style name="draw-spaces" foreground="#6E7681"/>
+  <style name="right-margin" foreground="#6E7681" background="#6E7681"/>
+
+  <style name="def:comment" foreground="#008000"/>
+  <style name="def:string" foreground="#A31515"/>
+  <style name="def:keyword" foreground="#0000FF"/>
+  <style name="def:preprocessor" foreground="#AF00DB"/>
+  <style name="def:function" foreground="#795E26"/>
+  <style name="def:type" foreground="#267F99"/>
+  <style name="def:identifier" foreground="#001080"/>
+  <style name="def:number" foreground="#098658"/>
+  <style name="def:constant" foreground="#0000FF"/>
+  <style name="def:boolean" foreground="#0000FF"/>
+  <style name="def:special-char" foreground="#B35900"/>
+  <style name="def:heading" foreground="#0000FF" bold="true"/>
+  <style name="def:preformatted-section" foreground="#A31515"/>
+  <style name="def:net-address" foreground="#0000FF" underline="low"/>
+  <style name="def:link-destination" foreground="#0000FF" underline="low"/>
+  <style name="def:link-text" foreground="#A31515"/>
+  <style name="def:strong-emphasis" bold="true"/>
+  <style name="def:emphasis" italic="true"/>
+  <style name="def:deletion" strikethrough="true"/>
+  <style name="def:underlined" underline="single"/>
+
+  <style name="latex:command" foreground="#795E26"/>
+  <style name="latex:common-commands" foreground="#795E26"/>
+  <style name="latex:include" foreground="#AF00DB"/>
+  <style name="latex:class-name" foreground="#267F99"/>
+  <style name="latex:pkg-name" foreground="#267F99"/>
+  <style name="latex:included-file" foreground="#267F99"/>
+  <style name="latex:env-name" foreground="#001080"/>
+  <style name="latex:display-math" foreground="#A31515"/>
+  <style name="latex:verbatim" foreground="#A31515"/>
+
+  <style name="xml:element-name" foreground="#0000FF"/>
+  <style name="xml:attribute-name" foreground="#001080"/>
+  <style name="xml:attribute-value" foreground="#A31515"/>
+  <style name="css:property-name" foreground="#001080"/>
+  <style name="diff:added-line" foreground="#098658"/>
+  <style name="diff:removed-line" foreground="#A31515"/>
+</style-scheme>

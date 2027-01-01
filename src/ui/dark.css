@@ -1,0 +1,36 @@
+/* The dark theme, in the colours of Visual Studio Code. The names are those that Adwaita uses. */
+@define-color accent_color #4daafc;
+@define-color accent_bg_color #0078d4;
+@define-color accent_fg_color #ffffff;
+@define-color destructive_color #f85149;
+@define-color destructive_bg_color #b62324;
+@define-color destructive_fg_color #ffffff;
+@define-color success_color #73c991;
+@define-color warning_color #cca700;
+@define-color error_color #f85149;
+
+@define-color window_bg_color #1f1f1f;
+@define-color window_fg_color #cccccc;
+@define-color view_bg_color #1f1f1f;
+@define-color view_fg_color #cccccc;
+@define-color headerbar_bg_color #181818;
+@define-color headerbar_fg_color #cccccc;
+@define-color headerbar_backdrop_color #181818;
+@define-color popover_bg_color #1f1f1f;
+@define-color popover_fg_color #cccccc;
+@define-color dialog_bg_color #1f1f1f;
+@define-color dialog_fg_color #cccccc;
+@define-color card_bg_color #2b2b2b;
+@define-color card_fg_color #cccccc;
+
+/* The app's own. */
+@define-color side_bg #181818;
+@define-color line #2b2b2b;
+@define-color strong_line #3c3c3c;
+@define-color input_bg #313131;
+@define-color hover_bg #2a2d2e;
+@define-color selected_bg #37373d;
+@define-color active_bg #04395e;
+@define-color muted #9d9d9d;
+@define-color bright #ffffff;
+@define-color pdf_bg #141414;

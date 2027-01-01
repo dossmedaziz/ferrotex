@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gresources>
+  <!-- GTK finds the icons by itself, because this starts with the ID of the app. -->
+  <gresource prefix="/dev/texdesk/editor">
+    <file>icons/scalable/actions/texdesk-files-symbolic.svg</file>
+    <file>icons/scalable/actions/texdesk-pdf-symbolic.svg</file>
+    <file>icons/scalable/actions/texdesk-problems-symbolic.svg</file>
+    <file>icons/scalable/actions/texdesk-settings-symbolic.svg</file>
+    <file>icons/scalable/mimetypes/texdesk-bibliography.svg</file>
+    <file>icons/scalable/mimetypes/texdesk-image.svg</file>
+    <file>icons/scalable/mimetypes/texdesk-pdf.svg</file>
+    <file>icons/scalable/mimetypes/texdesk-style.svg</file>
+    <file>icons/scalable/mimetypes/texdesk-tex.svg</file>
+    <file>icons/scalable/mimetypes/texdesk-text.svg</file>
+    <file>styles/texdesk-dark.xml</file>
+    <file>styles/texdesk-light.xml</file>
+  </gresource>
+</gresources>

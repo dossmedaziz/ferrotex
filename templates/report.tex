@@ -1,0 +1,52 @@
+\documentclass[11pt,a4paper]{report}
+
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\title{PROJECT-TITLE}
+\author{Your Name}
+\date{\today}
+
+\begin{document}
+
+% The title page has no page number that a link could point to.
+\hypersetup{pageanchor=false}
+\maketitle
+\hypersetup{pageanchor=true}
+
+\tableofcontents
+
+\chapter{Introduction}
+\label{ch:introduction}
+
+Introduce the topic here. Chapter~\ref{ch:results} presents the results.
+
+\section{Background}
+
+Explain what the reader needs to know first.
+
+\chapter{Results}
+\label{ch:results}
+
+Table~\ref{tab:example} shows an example.
+
+\begin{table}[htbp]
+  \centering
+  \caption{An example table}
+  \label{tab:example}
+  \begin{tabular}{lr}
+    \hline
+    Item   & Amount \\
+    \hline
+    First  & 10 \\
+    Second & 20 \\
+    \hline
+  \end{tabular}
+\end{table}
+
+\chapter{Conclusion}
+
+Sum up what you found.
+
+\end{document}

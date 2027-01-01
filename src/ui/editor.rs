@@ -1,7 +1,6 @@
 //! The source editor: how it looks, how it reacts to keys, and the marks next to the lines.
 
 use std::ops::Range;
-use std::path::Path;
 use std::rc::Rc;
 
 use gtk::prelude::*;
@@ -10,7 +9,6 @@ use sourceview5::prelude::*;
 
 use super::App;
 use super::documents::{Text, TextTab};
-use crate::colours;
 use crate::latex::complete::close_on_enter;
 use crate::paths::extension;
 use crate::problems::{Problem, Severity};
@@ -98,21 +96,11 @@ pub fn layout(text: &Text) -> gtk::Box {
     column
 }
 
-/// Makes the app's own colours for source text known, which are in this folder.
-pub fn add_schemes(folder: &Path) {
-    let schemes = sourceview5::StyleSchemeManager::default();
-    schemes.append_search_path(&folder.to_string_lossy());
-}
-
+/// Uses the colours of the system's own light or dark theme.
 pub fn follow_theme(buffer: &sourceview5::Buffer) {
     let dark = adw::StyleManager::default().is_dark();
-    let (name, usual) = if dark {
-        (colours::DARK, "Adwaita-dark")
-    } else {
-        (colours::LIGHT, "Adwaita")
-    };
-    let schemes = sourceview5::StyleSchemeManager::default();
-    let scheme = schemes.scheme(name).or_else(|| schemes.scheme(usual));
+    let name = if dark { "Adwaita-dark" } else { "Adwaita" };
+    let scheme = sourceview5::StyleSchemeManager::default().scheme(name);
     buffer.set_style_scheme(scheme.as_ref());
 }
 

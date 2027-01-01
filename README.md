@@ -9,7 +9,7 @@ on the left, the source in the middle, the PDF on the right.
 - Lists errors and warnings; click one to go to its line.
 - Jumps from a line to its place in the PDF, and back.
 - Completes commands, environments, `\ref` labels and `\cite` keys.
-- Light and dark themes, with a layout and colours in the style of Visual Studio Code.
+- Light and dark themes, which follow your system's colours, accent and fonts.
 
 ## Install
 
@@ -26,7 +26,7 @@ the steps for your system below.
 ### Ubuntu, Debian and similar
 
 ```bash
-sudo apt install ./TexDesk_0.3.0_amd64.deb
+sudo apt install ./TexDesk_0.4.0_amd64.deb
 ```
 
 This also installs a basic LaTeX system, unless your apt is set to skip recommended packages.
@@ -37,8 +37,8 @@ TexDesk then appears in the application menu. To remove it: `sudo apt remove tex
 The AppImage is a single file that needs no installation:
 
 ```bash
-chmod +x TexDesk_0.3.0_amd64.AppImage
-./TexDesk_0.3.0_amd64.AppImage
+chmod +x TexDesk_0.4.0_amd64.AppImage
+./TexDesk_0.4.0_amd64.AppImage
 ```
 
 If it complains about FUSE, start it with `APPIMAGE_EXTRACT_AND_RUN=1` in front.
@@ -133,8 +133,8 @@ The version number is in `Cargo.toml`.
   project can be reached.
 - `src/ui` is the window. It never reads or writes project files itself. `src/ui/pdf` is the PDF
   viewer.
-- `src/ui/dark.css` and `light.css` have the colours of the window, and `style.css` has the rest of
-  its look. `data/colours` has the colours of the source text, and `data/resources` the icons.
+- `src/ui/style.css` has the shapes and sizes of the window. The colours and fonts are the system's.
+  `data/resources` has the icons.
 - `templates` has the templates for new projects.
 
 ### Changing the name

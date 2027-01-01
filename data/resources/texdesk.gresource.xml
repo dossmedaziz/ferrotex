@@ -12,5 +12,6 @@
     <file>icons/scalable/mimetypes/texdesk-style.svg</file>
     <file>icons/scalable/mimetypes/texdesk-tex.svg</file>
     <file>icons/scalable/mimetypes/texdesk-text.svg</file>
+    <file alias="icons/256x256/apps/dev.texdesk.editor.png">icons/256/dev.texdesk.editor.png</file>
   </gresource>
 </gresources>

@@ -115,10 +115,6 @@ pub fn run() -> glib::ExitCode {
 
 impl App {
     fn start(application: &adw::Application) {
-        let colours = crate::colours::install(&glib::user_config_dir());
-        if let Ok(folder) = &colours {
-            editor::add_schemes(folder);
-        }
         gtk::Window::set_default_icon_name(APP_ID);
         let home = Some(glib::home_dir()).filter(|home| home.is_absolute());
         let documents = glib::user_special_dir(glib::UserDirectory::Documents);
@@ -157,9 +153,6 @@ impl App {
         app.window.root.present();
         if let Some(warning) = loaded.warning {
             app.notify(Tone::Error, &warning);
-        }
-        if let Err(error) = colours {
-            app.report(&error);
         }
         app.spawn(async move |app| {
             while let Some((project, change)) = incoming.next().await {
@@ -322,35 +315,27 @@ struct Styles {
 
 impl Styles {
     fn new() -> Self {
-        let colours = gtk::CssProvider::new();
         let fixed = gtk::CssProvider::new();
         load_css(&fixed, include_str!("style.css"));
         let code = gtk::CssProvider::new();
         if let Some(display) = gdk::Display::default() {
-            for provider in [&colours, &fixed, &code] {
+            for provider in [&fixed, &code] {
                 let priority = gtk::STYLE_PROVIDER_PRIORITY_APPLICATION;
                 gtk::style_context_add_provider_for_display(&display, provider, priority);
             }
         }
-        let follow_theme = move |manager: &adw::StyleManager| {
-            load_css(
-                &colours,
-                if manager.is_dark() {
-                    include_str!("dark.css")
-                } else {
-                    include_str!("light.css")
-                },
-            );
-        };
-        let manager = adw::StyleManager::default();
-        follow_theme(&manager);
-        manager.connect_dark_notify(follow_theme);
         Self { code }
     }
 }
 
 fn load_css(provider: &gtk::CssProvider, css: &str) {
     provider.load_from_data(css);
+}
+
+/// Makes this one of the panels of a project, with round corners that also cut off what is inside.
+fn make_panel(panel: &gtk::Box) {
+    panel.add_css_class("panel");
+    panel.set_overflow(gtk::Overflow::Hidden);
 }
 
 /// A flat button with only an icon.

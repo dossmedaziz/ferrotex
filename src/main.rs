@@ -3,7 +3,6 @@
 // Everywhere outside the tests, a failure has to become a message for the user.
 #![cfg_attr(test, allow(clippy::unwrap_used, clippy::expect_used, clippy::panic))]
 
-mod colours;
 mod compile;
 mod edits;
 mod error;

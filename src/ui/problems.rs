@@ -81,6 +81,7 @@ impl ProblemsPanel {
                 .active(true)
                 .build();
             button.add_css_class("flat");
+            button.add_css_class("kind");
             (button, name)
         });
         let note = super::ask::text("");
@@ -250,6 +251,7 @@ impl App {
         panel.log_button.set_group(Some(&panel.list_button));
         let bar = gtk::Box::new(gtk::Orientation::Horizontal, 4);
         bar.add_css_class("panel-bar");
+        bar.add_css_class("panel-tabs");
         for button in [&panel.list_button, &panel.log_button] {
             button.add_css_class("panel-tab");
             bar.append(button);

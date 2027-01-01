@@ -18,42 +18,70 @@ pub struct Welcome {
     recent: gtk::ListBox,
 }
 
-/// Something to start with, which looks like a link.
-fn start_button(icon: &str, label: &str, tooltip: &str) -> gtk::Button {
-    let row = gtk::Box::new(gtk::Orientation::Horizontal, 10);
-    row.append(&gtk::Image::from_icon_name(icon));
-    row.append(&gtk::Label::new(Some(label)));
-    let button = gtk::Button::builder()
-        .child(&row)
-        .tooltip_text(tooltip)
+/// Something to start with, on a large button.
+fn start_button(icon: &str, label: &str, detail: &str, shortcut: &str) -> gtk::Button {
+    let image = gtk::Image::builder()
+        .icon_name(icon)
+        .pixel_size(24)
         .halign(gtk::Align::Start)
         .build();
-    button.add_css_class("link-button");
+    image.add_css_class("start-icon");
+    let name = text(label);
+    name.add_css_class("heading");
+    let detail = text(detail);
+    detail.add_css_class("project-path");
+    let column = gtk::Box::new(gtk::Orientation::Vertical, 4);
+    image.set_margin_bottom(8);
+    column.append(&image);
+    column.append(&name);
+    column.append(&detail);
+    let button = gtk::Button::builder()
+        .child(&column)
+        .tooltip_text(format!("{label} ({shortcut})"))
+        .build();
+    button.add_css_class("start-card");
+    super::name_for_screen_readers(&button, label);
     button
 }
 
 impl Welcome {
     pub fn new() -> Self {
-        let title = text(crate::APP_NAME);
-        title.add_css_class("welcome-title");
-        let subtitle = text("Write LaTeX in ordinary folders on your computer.");
-        subtitle.add_css_class("welcome-subtitle");
-        let start_title = text("Start");
-        start_title.add_css_class("welcome-section");
+        let logo = gtk::Image::builder()
+            .icon_name(crate::APP_ID)
+            .pixel_size(96)
+            .margin_bottom(12)
+            .build();
+        let title = gtk::Label::new(Some(crate::APP_NAME));
+        title.add_css_class("title-1");
+        let subtitle = gtk::Label::builder()
+            .label("Write LaTeX in ordinary folders on your computer.")
+            .wrap(true)
+            .justify(gtk::Justification::Center)
+            .margin_top(6)
+            .margin_bottom(28)
+            .build();
+        subtitle.add_css_class("dim-label");
         let create = start_button(
             "document-new-symbolic",
-            "New project…",
-            "New project (Ctrl+N)",
+            "New project",
+            "Start from a template",
+            "Ctrl+N",
         );
         let open = start_button(
             "folder-open-symbolic",
-            "Open folder…",
-            "Open folder (Ctrl+O)",
+            "Open folder",
+            "Go on with files you have",
+            "Ctrl+O",
         );
-        let settings = start_button("texdesk-settings-symbolic", "Settings", "Settings (Ctrl+,)");
+        let start = gtk::Box::builder().spacing(12).homogeneous(true).build();
+        start.append(&create);
+        start.append(&open);
+        let settings = icon_button("texdesk-settings-symbolic", "Settings (Ctrl+,)");
 
         let recent_title = text("Recent");
-        recent_title.add_css_class("welcome-section");
+        recent_title.add_css_class("heading");
+        recent_title.set_margin_top(28);
+        recent_title.set_margin_bottom(10);
         let recent = gtk::ListBox::new();
         recent.set_selection_mode(gtk::SelectionMode::None);
         recent.add_css_class("recent");
@@ -61,16 +89,14 @@ impl Welcome {
 
         let column = gtk::Box::new(gtk::Orientation::Vertical, 0);
         column.add_css_class("welcome");
+        column.append(&logo);
         column.append(&title);
         column.append(&subtitle);
-        column.append(&start_title);
-        column.append(&create);
-        column.append(&open);
-        column.append(&settings);
+        column.append(&start);
         column.append(&recent_title);
         column.append(&recent);
         let clamp = adw::Clamp::builder()
-            .maximum_size(720)
+            .maximum_size(600)
             .child(&column)
             .build();
         let scroller = gtk::ScrolledWindow::builder()
@@ -80,6 +106,7 @@ impl Welcome {
             .build();
         let header = adw::HeaderBar::new();
         header.add_css_class("flat");
+        header.pack_end(&settings);
         let root = gtk::Box::new(gtk::Orientation::Vertical, 0);
         root.append(&header);
         root.append(&scroller);
@@ -141,17 +168,21 @@ impl App {
         });
         place.add_css_class("project-path");
         let title = line(&name);
-        title.add_css_class("project-name");
-        let names = gtk::Box::new(gtk::Orientation::Horizontal, 14);
+        title.add_css_class("heading");
+        let names = gtk::Box::new(gtk::Orientation::Vertical, 2);
         names.append(&title);
         names.append(&place);
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, 14);
+        line.append(&gtk::Image::from_icon_name("folder-symbolic"));
+        line.append(&names);
         let open = gtk::Button::builder()
-            .child(&names)
+            .child(&line)
             .hexpand(true)
             .sensitive(available)
             .tooltip_text(&path)
             .build();
-        open.add_css_class("link-button");
+        open.add_css_class("flat");
+        open.add_css_class("open");
         let forget = icon_button(
             "window-close-symbolic",
             &format!("Remove {name} from this list"),

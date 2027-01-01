@@ -78,7 +78,7 @@ pub struct Window {
 
 /// A large icon for the bar on the left.
 fn large_icon(name: &str) -> gtk::Image {
-    gtk::Image::builder().icon_name(name).pixel_size(24).build()
+    gtk::Image::builder().icon_name(name).pixel_size(22).build()
 }
 
 fn panel_toggle(icon: &str, name: &str) -> gtk::ToggleButton {
@@ -434,6 +434,14 @@ impl App {
         work.set_start_child(Some(editor));
         work.set_end_child(Some(pdf));
         work.set_position(at);
+        for panel in [
+            &self.tree.root,
+            &window.editor,
+            &self.pdf.root,
+            &self.problems.root,
+        ] {
+            super::make_panel(panel);
+        }
         window.columns.set_start_child(Some(&self.tree.root));
         window.columns.set_end_child(Some(work));
         window.columns.set_position(220);
@@ -451,8 +459,10 @@ impl App {
         let project = gtk::Box::new(gtk::Orientation::Vertical, 0);
         let middle = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         rows.set_hexpand(true);
+        rows.add_css_class("project-panels");
         middle.append(&window.activity_bar());
         middle.append(rows);
+        project.add_css_class("project");
         project.append(&window.header());
         project.append(&middle);
         project.append(&window.status_bar());
@@ -871,8 +881,23 @@ impl App {
             problems.iter().filter(|p| p.severity == severity).count()
         };
         let (errors, warnings) = (count(Severity::Error), count(Severity::Warning));
-        window.errors.set_label(&errors.to_string());
-        window.warnings.set_label(&warnings.to_string());
+        for (label, count, class) in [
+            (&window.errors, errors, "error"),
+            (&window.warnings, warnings, "warning"),
+        ] {
+            label.set_label(&count.to_string());
+            // Together with its icon.
+            for widget in [Some(label.clone().upcast()), label.prev_sibling()]
+                .into_iter()
+                .flatten()
+            {
+                if count > 0 {
+                    widget.add_css_class(class);
+                } else {
+                    widget.remove_css_class(class);
+                }
+            }
+        }
         let label = format!(
             "{}, {}",
             plural(errors, "error"),

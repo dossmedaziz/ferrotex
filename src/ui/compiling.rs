@@ -155,8 +155,7 @@ impl App {
         }
         let mut question = Question::new(
             "Which document do you want to compile?",
-            "The open file isn't a document of its own. To compile another document later, open \
-             it and press Compile.",
+            "To compile another one later, open it and press Compile.",
         );
         question.list = true;
         for file in &setup.candidates {

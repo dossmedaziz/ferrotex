@@ -377,7 +377,7 @@ impl App {
     pub fn connect_tree(self: &Rc<Self>) {
         let tree = &self.tree;
         let title = gtk::Label::builder()
-            .label("Explorer")
+            .label("Files")
             .xalign(0.0)
             .hexpand(true)
             .build();

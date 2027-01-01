@@ -11,6 +11,14 @@ on the left, the source in the middle, the PDF on the right.
 - Completes commands, environments, `\ref` labels and `\cite` keys.
 - Light and dark themes, which follow your system's colours, accent and fonts.
 
+![The dark theme: the files, the source and the PDF next to each other](docs/screenshots/editor-dark.png)
+
+| Errors and warnings, with a click to their line | Suggestions while you type |
+| --- | --- |
+| ![The list of problems after a failed compile](docs/screenshots/errors.png) | ![Commands that start with what was typed](docs/screenshots/suggestions.png) |
+| **The light theme** | **The welcome screen** |
+| ![The same project in the light theme](docs/screenshots/editor-light.png) | ![New project, open folder and recent projects](docs/screenshots/welcome.png) |
+
 ## Install
 
 From the folder with the source:
@@ -136,6 +144,7 @@ The version number is in `Cargo.toml`.
 - `src/ui/style.css` has the shapes and sizes of the window. The colours and fonts are the system's.
   `data/resources` has the icons.
 - `templates` has the templates for new projects.
+- `docs/screenshots` has the pictures of this page.
 
 ### Changing the name
 

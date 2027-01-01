@@ -13,6 +13,16 @@ on the left, the source in the middle, the PDF on the right.
 
 ## Install
 
+From the folder with the source:
+
+```bash
+./install.sh
+```
+
+This installs the package in `target/packages`, or builds it first if there is none, which needs
+Docker. After changing the source, use `./install.sh --build`. If you only have the packages, follow
+the steps for your system below.
+
 ### Ubuntu, Debian and similar
 
 ```bash

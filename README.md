@@ -34,7 +34,7 @@ the steps for your system below.
 ### Ubuntu, Debian and similar
 
 ```bash
-sudo apt install ./TexDesk_0.4.0_amd64.deb
+sudo apt install ./TexDesk_0.5.0_amd64.deb
 ```
 
 This also installs a basic LaTeX system, unless your apt is set to skip recommended packages.
@@ -45,8 +45,8 @@ TexDesk then appears in the application menu. To remove it: `sudo apt remove tex
 The AppImage is a single file that needs no installation:
 
 ```bash
-chmod +x TexDesk_0.4.0_amd64.AppImage
-./TexDesk_0.4.0_amd64.AppImage
+chmod +x TexDesk_0.5.0_amd64.AppImage
+./TexDesk_0.5.0_amd64.AppImage
 ```
 
 If it complains about FUSE, start it with `APPIMAGE_EXTRACT_AND_RUN=1` in front.
@@ -132,7 +132,7 @@ This needs Docker. A program only runs on systems at least as new as the one it 
 script builds in an Ubuntu 22.04 container. The first time takes a while and downloads about a
 gigabyte. The results are in `target/packages/`.
 
-The version number is in `Cargo.toml`. Add each release to `data/dev.texdesk.editor.metainfo.xml` too,
+The version number is in `Cargo.toml` and `snap/snapcraft.yaml`. Add each release to `data/dev.texdesk.editor.metainfo.xml` too,
 which is what app stores show.
 
 ### Snap
@@ -153,7 +153,14 @@ explains how to allow it.
 To try the result on this computer, without a store:
 
 ```bash
-sudo snap install --dangerous ./target/packages/texdesk_0.4.0_amd64.snap
+sudo snap install --dangerous ./target/packages/texdesk_0.5.0_amd64.snap
+```
+
+The snap `review-tools` has the checks that the Snap Store does on every upload. It needs about 5 GB
+of free space in `/tmp`, and only reads files outside hidden folders:
+
+```bash
+review-tools.snap-review ./target/packages/texdesk_0.5.0_amd64.snap
 ```
 
 ### How it is put together

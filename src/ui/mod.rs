@@ -34,6 +34,7 @@ use crate::compile::CompileResult;
 use crate::error::{AppError, Result};
 use crate::index::ProjectIndex;
 use crate::settings::{Settings, ThemeChoice};
+use crate::single::{self, Start};
 use crate::state::{AppState, ProjectInfo, ProjectSetup};
 use crate::watcher::Change;
 use crate::{APP_ID, APP_NAME};
@@ -102,6 +103,15 @@ pub fn run() -> glib::ExitCode {
         eprintln!("The icons can't be used: {error}");
     }
     let app = adw::Application::builder().application_id(APP_ID).build();
+    if crate::snap::inside() {
+        app.set_flags(gio::ApplicationFlags::NON_UNIQUE);
+        match single::start(&glib::user_runtime_dir(), &startup_token()) {
+            Ok(Start::First(first)) => show_when_asked(&app, first),
+            Ok(Start::Running) => return glib::ExitCode::SUCCESS,
+            // Running twice is better than not at all.
+            Err(error) => eprintln!("Can't tell whether the app is running already: {error}"),
+        }
+    }
     app.connect_activate(|application| {
         // Starting the app again shows the window that is there already.
         if let Some(window) = application.active_window() {
@@ -113,6 +123,35 @@ pub fn run() -> glib::ExitCode {
     app.run()
 }
 
+/// What the desktop gives a program that the user starts. Only with it may a window come to the front.
+fn startup_token() -> String {
+    ["XDG_ACTIVATION_TOKEN", "DESKTOP_STARTUP_ID"]
+        .into_iter()
+        .find_map(|name| std::env::var(name).ok())
+        .unwrap_or_default()
+}
+
+/// Shows the window when the app is started again.
+fn show_when_asked(app: &adw::Application, first: single::First) {
+    let (sender, mut asked) = mpsc::unbounded::<String>();
+    first.listen(move |token| {
+        // Fails only when the app is closing.
+        let _ = sender.unbounded_send(token);
+    });
+    let app = app.downgrade();
+    glib::spawn_future_local(async move {
+        while let Some(token) = asked.next().await {
+            let Some(window) = app.upgrade().and_then(|app| app.active_window()) else {
+                continue;
+            };
+            if !token.is_empty() {
+                window.set_startup_id(&token);
+            }
+            window.present();
+        }
+    });
+}
+
 impl App {
     fn start(application: &adw::Application) {
         gtk::Window::set_default_icon_name(APP_ID);
@@ -120,7 +159,11 @@ impl App {
             .or_else(|| Some(glib::home_dir()))
             .filter(|home| home.is_absolute());
         let documents = glib::user_special_dir(glib::UserDirectory::Documents);
-        let usual = documents.filter(|dir| dir.is_dir()).or(home.clone());
+        let usual = documents
+            .filter(|dir| dir.is_dir())
+            // In a snap this is a link from a folder that changes with every update.
+            .and_then(|dir| dir.canonicalize().ok())
+            .or(home.clone());
         let core = Arc::new(AppState::new(&glib::user_config_dir(), home, usual));
         let loaded = core.load_settings();
         set_theme(loaded.settings.theme);

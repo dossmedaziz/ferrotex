@@ -35,11 +35,17 @@ dpkg --listfiles texlive-fonts-extra | grep '^/usr/share/texlive/texmf-dist/.*/'
         fi
     done | xargs --null --no-run-if-empty rm --
 
-echo "Replacing links to files that the snap doesn't have"
+echo "Replacing links that lead out of the snap"
 find "${trees[@]/#/$root}" -type l -print0 | while IFS= read -r -d '' link; do
     place=${link#"$root"}
     target=$(readlink -f "$place" || true)
     if [[ -n $target && -e $root$target ]]; then
+        # The store only accepts links that stay inside the snap, also when it isn't running.
+        direct=$(readlink "$link")
+        if [[ $direct == /* ]]; then
+            ln -sfn "$(realpath --no-symlinks --canonicalize-missing \
+                --relative-to="$(dirname "$place")" "$direct")" "$link"
+        fi
         continue
     fi
     rm "$link"
@@ -52,9 +58,19 @@ find "$root/usr/share/texlive" "$root/usr/share/texmf" -type d -empty -delete
 echo "Adding the programs"
 mkdir -p "$root/usr/bin"
 dpkg --listfiles "${packages[@]}" | grep '^/usr/bin/.' | sort -u | while IFS= read -r program; do
-    # Some are for parts that were left out.
-    if [[ -e $program && -e $root$(readlink -f "$program") || ! -L $program ]]; then
+    target=$(readlink -f "$program" || true)
+    if [[ ! -L $program ]]; then
         cp -a "$program" "$root$program"
+    # Some are for parts that were left out.
+    elif [[ -n $target && -e $root$target ]]; then
+        ln -sf "$(realpath --relative-to=/usr/bin "$target")" "$root$program"
+    fi
+done
+# No package has these links, because the system makes them where it offers a choice: bibtex is one.
+find /usr/bin -lname '/etc/alternatives/*' | while IFS= read -r program; do
+    target=$(readlink -f "$program" || true)
+    if [[ -n $target && ! -e $root$program && -e $root$target ]]; then
+        ln -sf "$(realpath --relative-to=/usr/bin "$target")" "$root$program"
     fi
 done
 # The base of the snap has neither Perl nor Python, so look for the ones in the snap.
@@ -93,3 +109,11 @@ for folder in "$root"/usr/share/ghostscript/[0-9]*; do
         ln -sfn "$(basename "$folder")" "$root/usr/share/ghostscript/current"
     fi
 done
+
+echo "Moving the parts of Perl and Python that are libraries"
+# While packing, snapcraft removes every library that is in the same place in the GNOME runtime. For
+# these that breaks the programs, because they don't look for them there. So use another place, which
+# the settings in snapcraft.yaml name.
+mkdir -p "$root/usr/lib/latex"
+mv "$root"/usr/lib/x86_64-linux-gnu/perl{,5,-base} "$root"/usr/lib/python3*/lib-dynload \
+    "$root/usr/lib/latex/"

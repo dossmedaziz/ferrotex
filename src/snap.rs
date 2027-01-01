@@ -24,6 +24,34 @@ pub fn real_home() -> Option<PathBuf> {
         .filter(|home| inside() && home.is_absolute())
 }
 
+/// Whether the user chose this at a place where the snap has no access itself. The system then
+/// passes it on at a place like `/run/user/1000/doc/1a2b3c/thesis.pdf`.
+fn is_passed_on(path: &Path) -> bool {
+    path.strip_prefix("/run/user")
+        .is_ok_and(|rest| rest.iter().nth(1).is_some_and(|part| part == "doc"))
+}
+
+/// LaTeX can't work in a folder that is only passed on. Explains what to do instead.
+pub fn explain_no_access(folder: &Path) -> Option<String> {
+    is_passed_on(folder).then(|| {
+        format!(
+            "This app has no access to “{}”. It can use folders in your home folder, except \
+             hidden ones. For a USB stick or another disk, run this in a terminal, then choose the \
+             folder again: sudo snap connect texdesk:removable-media",
+            name_to_show(folder)
+        )
+    })
+}
+
+/// What to call a file that the user has chosen. Only the name of one that is passed on is from
+/// them.
+pub fn name_to_show(file: &Path) -> String {
+    match file.file_name() {
+        Some(name) if is_passed_on(file) => name.to_string_lossy().into_owned(),
+        _ => file.display().to_string(),
+    }
+}
+
 /// Where the fonts are that come with LaTeX, in the form that XeLaTeX needs to find them by name.
 /// Only for LaTeX, because this app would otherwise go through all of them when it starts.
 pub fn latex_fonts() -> Option<PathBuf> {
@@ -65,5 +93,18 @@ mod tests {
             explain_missing_package("Undefined control sequence: \\x"),
             None
         );
+    }
+
+    #[test]
+    fn shows_names_that_mean_something() {
+        let shown = |path: &str| name_to_show(Path::new(path));
+        assert_eq!(shown("/home/me/a.pdf"), "/home/me/a.pdf");
+        assert_eq!(shown("/run/user/1000/doc/1a2b/a.pdf"), "a.pdf");
+        assert_eq!(shown("/run/user/1000/a.pdf"), "/run/user/1000/a.pdf");
+
+        let explained = |path: &str| explain_no_access(Path::new(path));
+        assert!(explained("/home/me/doc/thesis").is_none());
+        let text = explained("/run/user/1000/doc/1a2b/thesis").unwrap();
+        assert!(text.contains("“thesis”"), "{text}");
     }
 }

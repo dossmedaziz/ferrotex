@@ -3,7 +3,7 @@
 name: texdesk
 title: TexDesk
 base: core26
-adopt-info: texdesk # The version comes from Cargo.toml.
+version: "0.5.0" # The same as in Cargo.toml, which packaging/build-snap.sh checks.
 summary: Write LaTeX offline, with the PDF next to it
 description: |
   TexDesk is a LaTeX editor that works on ordinary folders on your computer:
@@ -55,7 +55,8 @@ apps:
       - removable-media # Has to be connected by the user.
     environment:
       # The programs of TeX are Perl and Python scripts for a good part.
-      PERL5LIB: $SNAP/etc/perl:$SNAP/usr/lib/x86_64-linux-gnu/perl5/5.40:$SNAP/usr/share/perl5:$SNAP/usr/lib/x86_64-linux-gnu/perl/5.40:$SNAP/usr/share/perl/5.40:$SNAP/usr/lib/x86_64-linux-gnu/perl-base
+      PERL5LIB: $SNAP/etc/perl:$SNAP/usr/lib/latex/perl5/5.40:$SNAP/usr/share/perl5:$SNAP/usr/lib/latex/perl/5.40:$SNAP/usr/share/perl/5.40:$SNAP/usr/lib/latex/perl-base
+      PYTHONPATH: $SNAP/usr/lib/python3/dist-packages:$SNAP/usr/lib/latex/lib-dynload
       GS_LIB: $SNAP/usr/share/ghostscript/current/Resource/Init:$SNAP/usr/share/ghostscript/current/lib:$SNAP/usr/share/ghostscript/current/Resource/Font:$SNAP/usr/share/ghostscript/fonts:$SNAP/usr/share/fonts
       # Packages that the user adds, and what TeX keeps for the next time.
       TEXMFHOME: $SNAP_REAL_HOME/texmf
@@ -72,6 +73,9 @@ layout:
     bind: $SNAP/var/lib/texmf
   /etc/texmf:
     bind: $SNAP/etc/texmf
+  # The sizes of paper.
+  /etc/paperspecs:
+    bind-file: $SNAP/etc/paperspecs
 
 parts:
   texdesk:
@@ -80,9 +84,6 @@ parts:
     rust-channel: "1.100"
     build-packages:
       - libglib2.0-dev-bin
-    override-pull: |
-      craftctl default
-      craftctl set version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)"
     override-build: |
       craftctl default
       install -Dm644 -t "$CRAFT_PART_INSTALL/usr/share/metainfo" data/dev.texdesk.editor.metainfo.xml
@@ -142,3 +143,5 @@ parts:
       craftctl default
       ./collect-latex.sh "$CRAFT_PART_INSTALL"
       install -Dm644 -t "$CRAFT_PART_INSTALL/etc" latex-fonts.conf
+      ln -sf ../lib/latex/latexminted "$CRAFT_PART_INSTALL/usr/bin/latexminted"
+      install -Dm755 -t "$CRAFT_PART_INSTALL/usr/lib/latex" latexminted

@@ -282,13 +282,19 @@ impl Compiler {
 
 fn kill_tree(child: &Child, marker: &str) {
     let leader = i32::try_from(child.id()).ok().and_then(Pid::from_raw);
+    // Once the leader is gone, nothing tells any more that these came from it.
+    let family = leader.map(descendants).unwrap_or_default();
     // Errors below mean that a process has already ended.
     if let Some(leader) = leader {
         let _ = kill_process_group(leader, Signal::KILL);
     }
+    for pid in family {
+        let _ = kill_process(pid, Signal::KILL);
+    }
     // A program run through shell escape may have detached itself, leaving both the group and
-    // the family tree. Everything still carries the job's environment, so look for that. More
-    // than one pass catches processes that were being started during the first.
+    // the family tree. Everything still carries the job's environment, so look for that, where the
+    // system lets us: a snap may not read it. More than one pass catches processes that were being
+    // started during the first.
     for _ in 0..5 {
         let strays = processes_with(marker);
         if strays.is_empty() {
@@ -299,6 +305,38 @@ fn kill_tree(child: &Child, marker: &str) {
         }
         thread::sleep(Duration::from_millis(10));
     }
+}
+
+/// Everything that the process has started and that is still connected to it.
+fn descendants(leader: Pid) -> Vec<Pid> {
+    let all: Vec<(Pid, Pid)> = fs::read_dir("/proc")
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| {
+            let pid = Pid::from_raw(entry.file_name().to_str()?.parse().ok()?)?;
+            let stat = fs::read(entry.path().join("stat")).ok()?;
+            Some((pid, parent_in(&String::from_utf8_lossy(&stat))?))
+        })
+        .collect();
+    let mut found = vec![leader];
+    let mut next = 0;
+    while let Some(&parent) = found.get(next) {
+        for (pid, its_parent) in &all {
+            if *its_parent == parent && !found.contains(pid) {
+                found.push(*pid);
+            }
+        }
+        next += 1;
+    }
+    found.split_off(1)
+}
+
+/// Reads `/proc/<pid>/stat`: the number, the name in parentheses, the state, then the parent. The
+/// name can have spaces and parentheses in it too.
+fn parent_in(stat: &str) -> Option<Pid> {
+    let (_, after_name) = stat.rsplit_once(')')?;
+    Pid::from_raw(after_name.split_whitespace().nth(1)?.parse().ok()?)
 }
 
 fn processes_with(marker: &str) -> Vec<Pid> {
@@ -711,6 +749,36 @@ mod tests {
 
     fn compile(compiler: &Compiler, root: &ProjectRoot, job: &Job) -> Outcome {
         compiler.run(root, job).unwrap().outcome
+    }
+
+    #[test]
+    fn finds_what_a_process_started() {
+        assert_eq!(
+            parent_in("42 (a) b (c) S 7 42 42 0").map(Pid::as_raw_nonzero),
+            Pid::from_raw(7).map(Pid::as_raw_nonzero)
+        );
+        assert!(parent_in("42 (kthreadd) S 0 0 0").is_none());
+
+        // The inner one is in a session of its own, so it isn't in the group any more.
+        let mut child = std::process::Command::new("sh")
+            .args(["-c", "setsid --wait sleep 30; true"])
+            .spawn()
+            .unwrap();
+        let leader = Pid::from_raw(i32::try_from(child.id()).unwrap()).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(5);
+        let name = |pid: &Pid| {
+            fs::read_to_string(format!("/proc/{}/comm", pid.as_raw_nonzero())).unwrap_or_default()
+        };
+        while !descendants(leader).iter().any(|pid| name(pid) == "sleep\n") {
+            assert!(Instant::now() < deadline, "the process never showed up");
+            thread::sleep(Duration::from_millis(5));
+        }
+        let family = descendants(leader);
+        assert!(!family.contains(&leader));
+        for pid in family {
+            kill_process(pid, Signal::KILL).unwrap();
+        }
+        child.wait().unwrap();
     }
 
     #[test]

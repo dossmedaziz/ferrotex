@@ -363,7 +363,7 @@ impl App {
             let Some(target) = target.filter(|_| answer == gtk::ResponseType::Accept) else {
                 return;
             };
-            let shown = target.display().to_string();
+            let shown = crate::snap::name_to_show(&target);
             match app
                 .background(move |_| state::export_pdf(&bytes, &target))
                 .await

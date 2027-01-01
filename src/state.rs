@@ -15,6 +15,7 @@ use crate::paths::ProjectRoot;
 use crate::project::{ProjectConfig, ProjectStore, Session, main_file_candidates};
 use crate::recent::{RecentProject, RecentStore};
 use crate::settings::{LoadedSettings, Settings, SettingsStore};
+use crate::snap;
 use crate::sync::{self, SourceLine, Spot};
 use crate::templates::{self, Template};
 use crate::watcher::{Change, ProjectWatcher};
@@ -120,6 +121,9 @@ impl AppState {
         folder: &Path,
         start_watching: impl FnOnce(u64, &ProjectRoot) -> Result<ProjectWatcher>,
     ) -> Result<ProjectInfo> {
+        if let Some(reason) = snap::explain_no_access(folder) {
+            return Err(AppError::UnsuitableFolder(reason));
+        }
         let root = ProjectRoot::open(folder)?;
         let home = self.home.as_ref().and_then(|h| h.canonicalize().ok());
         if root.path().parent().is_none() || home.as_deref() == Some(root.path()) {
@@ -234,6 +238,9 @@ impl AppState {
     }
 
     pub fn set_new_project_location(&self, folder: &Path) -> Result<()> {
+        if let Some(reason) = snap::explain_no_access(folder) {
+            return Err(AppError::UnsuitableFolder(reason));
+        }
         lock(&self.recent).set_location(folder)
     }
 

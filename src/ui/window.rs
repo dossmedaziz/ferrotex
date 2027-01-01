@@ -559,6 +559,8 @@ impl App {
             move |button| {
                 let on = button.is_active();
                 app.unless_updating(|app| {
+                    // An open menu takes the first click that is meant for the question.
+                    app.window.options.popdown();
                     app.spawn(async move |app| app.set_shell_escape(on).await);
                 });
             }

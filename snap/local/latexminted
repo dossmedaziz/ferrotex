@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+"""Starts the latexminted of TeX Live, which the minted package needs.
+
+Version 0.6.0 stops with an error in Python 3.14, which passes "color" to the parsers of commands.
+This leaves that out.
+"""
+import argparse
+import os
+import runpy
+import sys
+
+SCRIPT = "/usr/share/texlive/texmf-dist/scripts/minted/latexminted.py"
+
+commands = argparse._SubParsersAction
+original = commands.__init__
+
+
+def without_color(self, *args, parser_class, **options):
+    def parser(color=None, **rest):
+        return parser_class(**rest)
+
+    original(self, *args, parser_class=parser, **options)
+
+
+commands.__init__ = without_color
+
+# As if it had been started itself: it looks for its libraries there.
+sys.argv[0] = SCRIPT
+sys.path[0] = os.path.dirname(SCRIPT)
+runpy.run_path(SCRIPT, run_name="__main__")

@@ -1,4 +1,4 @@
-//! Packs the icons and the editor's colours into the program.
+//! Packs the icons into the program.
 
 fn main() {
     glib_build_tools::compile_resources(

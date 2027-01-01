@@ -97,6 +97,10 @@ enum Tone {
 
 pub fn run() -> glib::ExitCode {
     glib::set_application_name(APP_NAME);
+    // GTK looks for icons in here as soon as the app starts, so this has to come first.
+    if let Err(error) = gio::resources_register_include!("texdesk.gresource") {
+        eprintln!("The icons can't be used: {error}");
+    }
     let app = adw::Application::builder().application_id(APP_ID).build();
     app.connect_activate(|application| {
         // Starting the app again shows the window that is there already.
@@ -111,10 +115,10 @@ pub fn run() -> glib::ExitCode {
 
 impl App {
     fn start(application: &adw::Application) {
-        gio::resources_register_include!("texdesk.gresource").map_or_else(
-            |error| eprintln!("The icons can't be used: {error}"),
-            |()| editor::add_schemes(),
-        );
+        let colours = crate::colours::install(&glib::user_config_dir());
+        if let Ok(folder) = &colours {
+            editor::add_schemes(folder);
+        }
         gtk::Window::set_default_icon_name(APP_ID);
         let home = Some(glib::home_dir()).filter(|home| home.is_absolute());
         let documents = glib::user_special_dir(glib::UserDirectory::Documents);
@@ -153,6 +157,9 @@ impl App {
         app.window.root.present();
         if let Some(warning) = loaded.warning {
             app.notify(Tone::Error, &warning);
+        }
+        if let Err(error) = colours {
+            app.report(&error);
         }
         app.spawn(async move |app| {
             while let Some((project, change)) = incoming.next().await {

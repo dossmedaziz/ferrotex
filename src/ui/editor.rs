@@ -1,6 +1,7 @@
 //! The source editor: how it looks, how it reacts to keys, and the marks next to the lines.
 
 use std::ops::Range;
+use std::path::Path;
 use std::rc::Rc;
 
 use gtk::prelude::*;
@@ -9,6 +10,7 @@ use sourceview5::prelude::*;
 
 use super::App;
 use super::documents::{Text, TextTab};
+use crate::colours;
 use crate::latex::complete::close_on_enter;
 use crate::paths::extension;
 use crate::problems::{Problem, Severity};
@@ -96,20 +98,21 @@ pub fn layout(text: &Text) -> gtk::Box {
     column
 }
 
-/// Makes the app's own colours for source text known. They are packed into the program.
-pub fn add_schemes() {
+/// Makes the app's own colours for source text known, which are in this folder.
+pub fn add_schemes(folder: &Path) {
     let schemes = sourceview5::StyleSchemeManager::default();
-    schemes.append_search_path("resource:///dev/texdesk/editor/styles/");
+    schemes.append_search_path(&folder.to_string_lossy());
 }
 
 pub fn follow_theme(buffer: &sourceview5::Buffer) {
     let dark = adw::StyleManager::default().is_dark();
-    let name = if dark {
-        "texdesk-dark"
+    let (name, usual) = if dark {
+        (colours::DARK, "Adwaita-dark")
     } else {
-        "texdesk-light"
+        (colours::LIGHT, "Adwaita")
     };
-    let scheme = sourceview5::StyleSchemeManager::default().scheme(name);
+    let schemes = sourceview5::StyleSchemeManager::default();
+    let scheme = schemes.scheme(name).or_else(|| schemes.scheme(usual));
     buffer.set_style_scheme(scheme.as_ref());
 }
 

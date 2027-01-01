@@ -124,14 +124,13 @@ The version number is in `Cargo.toml`.
 - `src/ui` is the window. It never reads or writes project files itself. `src/ui/pdf` is the PDF
   viewer.
 - `src/ui/dark.css` and `light.css` have the colours of the window, and `style.css` has the rest of
-  its look. `data/resources` has the icons and the colours of the source text.
+  its look. `data/colours` has the colours of the source text, and `data/resources` the icons.
 - `templates` has the templates for new projects.
 
 ### Changing the name
 
 - `APP_NAME` in `src/main.rs` is the name people see. `APP_ID` below it should change along with it,
-  and so should the path in `data/resources/texdesk.gresource.xml` and in `src/ui/editor.rs`, which
-  is the same with slashes.
+  and so should the path in `data/resources/texdesk.gresource.xml`, which is the same with slashes.
 - `name` in `Cargo.toml` is the name of the program and of its folder in `~/.config`.
 - The desktop file and the icons in `data` are named after `APP_ID`. `packaging/pack.sh` and
   `packaging/AppRun` have the names too.

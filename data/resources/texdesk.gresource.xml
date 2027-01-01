@@ -12,7 +12,5 @@
     <file>icons/scalable/mimetypes/texdesk-style.svg</file>
     <file>icons/scalable/mimetypes/texdesk-tex.svg</file>
     <file>icons/scalable/mimetypes/texdesk-text.svg</file>
-    <file>styles/texdesk-dark.xml</file>
-    <file>styles/texdesk-light.xml</file>
   </gresource>
 </gresources>
